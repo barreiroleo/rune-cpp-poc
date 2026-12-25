@@ -9,6 +9,12 @@ from dataclasses import dataclass, field
 
 from c_header import SCALARS, identifier
 
+# Types that callbacks receive by reference, with the comment of their C++ class.
+HANDLES = {
+    "Cx": "What a view can read and set besides the app state. It is valid only inside that view.",
+    "Tx": "What a handler asks of Rune besides changing the state. It is valid only during the handler.",
+    "Drag": "One event of a drag, and the data that the drag keeps between events. It is valid only during the handler.",
+}
 NUMBERS = {k: v for k, v in SCALARS.items() if k[0] in "iuf" or k == "bool"}
 
 
@@ -165,11 +171,11 @@ def _callback(number: int, kinds: list[str], result: str, passed: str, handle: s
             cpp_params.append("std::string_view")
             arguments.append(f"view(a{i}, n{i})")
             expected += [f"a{i}.as_ptr()", f"a{i}.len()"]
-        elif kind == "&mut rune::Tx":
+        elif (name := kind.removeprefix("&mut rune::")) in HANDLES:
             c_params.append(f"void* a{i}")
-            cpp_params.append("Tx&")
-            arguments.append(f"tx{i}")
-            expected.append(f"a{i} as *mut rune::Tx as *mut c_void")
+            cpp_params.append(f"{name}&")
+            arguments.append(f"h{i}")
+            expected.append(f"a{i} as *mut rune::{name} as *mut c_void")
         else:
             raise Unsupported(f"a handler that takes `{kind}`")
     if passed != ", ".join(expected):

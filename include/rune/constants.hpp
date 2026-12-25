@@ -6,6 +6,12 @@
 
 namespace rune {
 
+namespace color {
+inline ::rune::Color black() { return detail::call(rune_gen_const_rune__color__black); }
+inline ::rune::Color transparent() { return detail::call(rune_gen_const_rune__color__transparent); }
+inline ::rune::Color white() { return detail::call(rune_gen_const_rune__color__white); }
+}  // namespace color
+
 namespace tok::motion {
 inline ::rune::Spring calm() { return detail::call(rune_gen_const_rune__tok__motion__calm); }
 inline ::rune::Spring camera() { return detail::call(rune_gen_const_rune__tok__motion__camera); }

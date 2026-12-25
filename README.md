@@ -2,7 +2,7 @@
 
 A C++23 API for [Rune](https://github.com/anomalyco/rune), a UI framework written in Rust. It drives the original engine through the C ABI of [rune-dotnet](https://github.com/Geevo/rune-dotnet).
 
-It runs on Linux with GCC and Clang. The examples are [hello](examples/hello/main.cpp) and [todo](examples/todo/main.cpp).
+It runs on Linux with GCC and Clang. The examples are [hello](examples/hello/main.cpp), [todo](examples/todo/main.cpp) and [settings](examples/settings/main.cpp).
 
 ```cpp
 struct State { bool on = false; };
@@ -20,11 +20,13 @@ int main() {
 
 - `El` is move-only, as in Rust. Pass a named element with `std::move`.
 - A handler takes the app state by reference. Rune releases it with the element that uses it, but the compiler does not check what it captures by reference.
+- A view can take a second parameter, `rune::Cx&`, to read the system settings and to control the animation clock. A handler can take a `rune::Tx&`, for example to apply its change without animation.
+- The public fields of a Rust object are methods. `drag.data()` reads the field and `drag.set_data(v)` writes it.
 - `el().with(f)` passes the element through a free function `El f(El)`, to reuse a style without leaving the chain. Rune has no such method.
 - Exceptions from the view and the handlers leave through `rune::run`. A Rust panic is a `rune::Panic`.
 - Text must be valid UTF-8, or the call throws `std::invalid_argument`.
 
-Most methods of `El` are generated. [docs/el-coverage.md](docs/el-coverage.md) lists the ones that are missing and why.
+`Cx`, `Tx`, `Drag` and most methods of `El` are generated. [docs/coverage.md](docs/coverage.md) lists the functions that are missing and why.
 
 ## Versions
 
@@ -45,7 +47,7 @@ cmake --build build
 ctest --test-dir build
 ```
 
-To compare the examples with their Rust twins, build `--bin hello_rust --bin todo_rust` instead of `--lib`, and pass their directory as `-DRUST_TWINS`.
+To compare the examples with their Rust twins, build `--bin hello_rust --bin todo_rust --bin settings_rust` instead of `--lib`, and pass their directory as `-DRUST_TWINS`.
 
 ## Generate the bindings
 

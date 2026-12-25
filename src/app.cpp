@@ -28,8 +28,11 @@ std::size_t on_init() {
     return guard([] { return reinterpret_cast<std::size_t>(running->make_state()); });
 }
 
-std::uint32_t on_view(std::size_t state, void* /*cx*/) {
-    return guard([&] { return running->view(pointer(state)).release(); });
+std::uint32_t on_view(std::size_t state, void* handle) {
+    return guard([&] {
+        Cx cx(handle);
+        return running->view(pointer(state), cx).release();
+    });
 }
 
 void on_scene(std::uint32_t index, std::size_t state) {

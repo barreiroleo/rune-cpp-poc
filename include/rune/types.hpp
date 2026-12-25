@@ -70,6 +70,11 @@ enum class BlendMode : std::int32_t {
     SrcIn = 10,
     DstIn = 11,
 };
+enum class ColorScheme : std::int32_t {
+    System = 0,
+    Light = 1,
+    Dark = 2,
+};
 enum class ColumnPolicy : std::int32_t {
     Balanced = 0,
     Sequential = 1,
@@ -82,10 +87,21 @@ enum class Current : std::int32_t {
     Time = 4,
     True = 5,
 };
+enum class DecorationMode : std::int32_t {
+    Unknown = 0,
+    Server = 1,
+    Client = 2,
+};
 enum class Direction : std::int32_t {
     Ltr = 0,
     Rtl = 1,
     Auto = 2,
+};
+enum class DragOperation : std::int32_t {
+    Copy = 0,
+    Move = 1,
+    Link = 2,
+    Ask = 3,
 };
 enum class EnterKeyHint : std::int32_t {
     Enter = 0,
@@ -102,6 +118,18 @@ enum class FocusGroupAxis : std::int32_t {
     Vertical = 2,
     Both = 3,
 };
+enum class FontSmoothing : std::int32_t {
+    On = 0,
+    Off = 1,
+    DirectWrite = 2,
+    Windfoil = 3,
+    WindfoilChromium = 4,
+    Slug = 5,
+    HintedGpu = 6,
+    Hinted = 7,
+    WindfoilRgb = 8,
+    ClearType = 9,
+};
 enum class GridAutoFlow : std::int32_t {
     Row = 0,
     Column = 1,
@@ -115,6 +143,10 @@ enum class HasPopup : std::int32_t {
     Grid = 3,
     Dialog = 4,
 };
+enum class HourCycle : std::int32_t {
+    H24 = 0,
+    H12 = 1,
+};
 enum class ImageFilter : std::int32_t {
     Linear = 0,
     Nearest = 1,
@@ -123,6 +155,19 @@ enum class ImePurpose : std::int32_t {
     Normal = 0,
     Password = 1,
     Terminal = 2,
+};
+enum class InputCause : std::int32_t {
+    Typed = 0,
+    LineBreak = 1,
+    Delete = 2,
+    Cut = 3,
+    Paste = 4,
+    Drop = 5,
+    ImeCommit = 6,
+    Undo = 7,
+    Redo = 8,
+    Replace = 9,
+    Other = 10,
 };
 enum class InputMode : std::int32_t {
     Text = 0,
@@ -158,10 +203,26 @@ enum class JustifySelf : std::int32_t {
     Baseline = 8,
     Stretch = 9,
 };
+enum class KeyFallback : std::int32_t {
+    Close = 0,
+    Minimize = 1,
+    Menu = 2,
+    WindowMenu = 3,
+};
+enum class KeyPlatform : std::int32_t {
+    Mac = 0,
+    Windows = 1,
+    Linux = 2,
+};
 enum class KeyboardDismissMode : std::int32_t {
     None = 0,
     OnDrag = 1,
     Interactive = 2,
+};
+enum class KeyboardShift : std::int32_t {
+    Auto = 0,
+    Enabled = 1,
+    Disabled = 2,
 };
 enum class LayerFilter : std::int32_t {
     Linear = 0,
@@ -199,6 +260,243 @@ enum class OverscrollBehavior : std::int32_t {
     Contain = 1,
     None = 2,
 };
+enum class Phase : std::int32_t {
+    Down = 0,
+    Move = 1,
+    Up = 2,
+};
+enum class PhysicalKeyCode : std::int32_t {
+    Backquote = 0,
+    Backslash = 1,
+    BracketLeft = 2,
+    BracketRight = 3,
+    Comma = 4,
+    Digit0 = 5,
+    Digit1 = 6,
+    Digit2 = 7,
+    Digit3 = 8,
+    Digit4 = 9,
+    Digit5 = 10,
+    Digit6 = 11,
+    Digit7 = 12,
+    Digit8 = 13,
+    Digit9 = 14,
+    Equal = 15,
+    IntlBackslash = 16,
+    IntlRo = 17,
+    IntlYen = 18,
+    KeyA = 19,
+    KeyB = 20,
+    KeyC = 21,
+    KeyD = 22,
+    KeyE = 23,
+    KeyF = 24,
+    KeyG = 25,
+    KeyH = 26,
+    KeyI = 27,
+    KeyJ = 28,
+    KeyK = 29,
+    KeyL = 30,
+    KeyM = 31,
+    KeyN = 32,
+    KeyO = 33,
+    KeyP = 34,
+    KeyQ = 35,
+    KeyR = 36,
+    KeyS = 37,
+    KeyT = 38,
+    KeyU = 39,
+    KeyV = 40,
+    KeyW = 41,
+    KeyX = 42,
+    KeyY = 43,
+    KeyZ = 44,
+    Minus = 45,
+    Period = 46,
+    Quote = 47,
+    Semicolon = 48,
+    Slash = 49,
+    AltLeft = 50,
+    AltRight = 51,
+    Backspace = 52,
+    CapsLock = 53,
+    ContextMenu = 54,
+    ControlLeft = 55,
+    ControlRight = 56,
+    Enter = 57,
+    SuperLeft = 58,
+    SuperRight = 59,
+    ShiftLeft = 60,
+    ShiftRight = 61,
+    Space = 62,
+    Tab = 63,
+    Convert = 64,
+    KanaMode = 65,
+    Lang1 = 66,
+    Lang2 = 67,
+    Lang3 = 68,
+    Lang4 = 69,
+    Lang5 = 70,
+    NonConvert = 71,
+    Delete = 72,
+    End = 73,
+    Help = 74,
+    Home = 75,
+    Insert = 76,
+    PageDown = 77,
+    PageUp = 78,
+    ArrowDown = 79,
+    ArrowLeft = 80,
+    ArrowRight = 81,
+    ArrowUp = 82,
+    NumLock = 83,
+    Numpad0 = 84,
+    Numpad1 = 85,
+    Numpad2 = 86,
+    Numpad3 = 87,
+    Numpad4 = 88,
+    Numpad5 = 89,
+    Numpad6 = 90,
+    Numpad7 = 91,
+    Numpad8 = 92,
+    Numpad9 = 93,
+    NumpadAdd = 94,
+    NumpadBackspace = 95,
+    NumpadClear = 96,
+    NumpadClearEntry = 97,
+    NumpadComma = 98,
+    NumpadDecimal = 99,
+    NumpadDivide = 100,
+    NumpadEnter = 101,
+    NumpadEqual = 102,
+    NumpadHash = 103,
+    NumpadMemoryAdd = 104,
+    NumpadMemoryClear = 105,
+    NumpadMemoryRecall = 106,
+    NumpadMemoryStore = 107,
+    NumpadMemorySubtract = 108,
+    NumpadMultiply = 109,
+    NumpadParenLeft = 110,
+    NumpadParenRight = 111,
+    NumpadStar = 112,
+    NumpadSubtract = 113,
+    Escape = 114,
+    Fn = 115,
+    FnLock = 116,
+    PrintScreen = 117,
+    ScrollLock = 118,
+    Pause = 119,
+    BrowserBack = 120,
+    BrowserFavorites = 121,
+    BrowserForward = 122,
+    BrowserHome = 123,
+    BrowserRefresh = 124,
+    BrowserSearch = 125,
+    BrowserStop = 126,
+    Eject = 127,
+    LaunchApp1 = 128,
+    LaunchApp2 = 129,
+    LaunchMail = 130,
+    MediaPlayPause = 131,
+    MediaSelect = 132,
+    MediaStop = 133,
+    MediaTrackNext = 134,
+    MediaTrackPrevious = 135,
+    Power = 136,
+    Sleep = 137,
+    AudioVolumeDown = 138,
+    AudioVolumeMute = 139,
+    AudioVolumeUp = 140,
+    WakeUp = 141,
+    Meta = 142,
+    Hyper = 143,
+    Turbo = 144,
+    Abort = 145,
+    Resume = 146,
+    Suspend = 147,
+    Again = 148,
+    Copy = 149,
+    Cut = 150,
+    Find = 151,
+    Open = 152,
+    Paste = 153,
+    Props = 154,
+    Select = 155,
+    Undo = 156,
+    Hiragana = 157,
+    Katakana = 158,
+    F1 = 159,
+    F2 = 160,
+    F3 = 161,
+    F4 = 162,
+    F5 = 163,
+    F6 = 164,
+    F7 = 165,
+    F8 = 166,
+    F9 = 167,
+    F10 = 168,
+    F11 = 169,
+    F12 = 170,
+    F13 = 171,
+    F14 = 172,
+    F15 = 173,
+    F16 = 174,
+    F17 = 175,
+    F18 = 176,
+    F19 = 177,
+    F20 = 178,
+    F21 = 179,
+    F22 = 180,
+    F23 = 181,
+    F24 = 182,
+    F25 = 183,
+    F26 = 184,
+    F27 = 185,
+    F28 = 186,
+    F29 = 187,
+    F30 = 188,
+    F31 = 189,
+    F32 = 190,
+    F33 = 191,
+    F34 = 192,
+    F35 = 193,
+};
+enum class PointerKind : std::int32_t {
+    Mouse = 0,
+    Touch = 1,
+    Pen = 2,
+};
+enum class PressActivation : std::int32_t {
+    Ordinary = 0,
+    Activating = 1,
+    Unknown = 2,
+};
+enum class QuitReason : std::int32_t {
+    User = 0,
+    Update = 1,
+    SessionEnd = 2,
+    Unknown = 3,
+};
+enum class RenderTier : std::int32_t {
+    HardwareGpu = 0,
+    SoftwareCpu = 1,
+    SoftwareGpu = 2,
+};
+enum class RendererKind : std::int32_t {
+    Gpu = 0,
+    Cpu = 1,
+};
+enum class ResizeAnchor : std::int32_t {
+    TopLeft = 0,
+    Top = 1,
+    TopRight = 2,
+    Left = 3,
+    Center = 4,
+    Right = 5,
+    BottomLeft = 6,
+    Bottom = 7,
+    BottomRight = 8,
+};
 enum class ResizeEdge : std::int32_t {
     North = 0,
     South = 1,
@@ -217,6 +515,11 @@ enum class ScaleMode : std::int32_t {
     Layer = 0,
     ScreenUnits = 1,
 };
+enum class ScrollBars : std::int32_t {
+    Automatic = 0,
+    WhenScrolling = 1,
+    Always = 2,
+};
 enum class ScrollSnapAlign : std::int32_t {
     None = 0,
     Start = 1,
@@ -226,6 +529,12 @@ enum class ScrollSnapAlign : std::int32_t {
 enum class ScrollSnapStop : std::int32_t {
     Normal = 0,
     Always = 1,
+};
+enum class ShortcutsInhibitStatus : std::int32_t {
+    Inactive = 0,
+    Active = 1,
+    PermissionRequired = 2,
+    Unsupported = 3,
 };
 enum class Side : std::int32_t {
     Top = 0,
@@ -238,6 +547,12 @@ enum class SurfaceFit : std::int32_t {
     Fill = 1,
     Stretch = 2,
 };
+enum class SwipeEdge : std::int32_t {
+    Left = 0,
+    Right = 1,
+    Top = 2,
+    Bottom = 3,
+};
 enum class SystemMaterial : std::int32_t {
     Glass = 0,
     Popover = 1,
@@ -248,10 +563,26 @@ enum class TextCase : std::int32_t {
     Uppercase = 0,
     Lowercase = 1,
 };
+enum class TouchSelectionHandle : std::int32_t {
+    Start = 0,
+    End = 1,
+    Caret = 2,
+};
 enum class VirtualFill : std::int32_t {
     Eager = 0,
     Budgeted = 1,
     Lazy = 2,
+};
+enum class WideColorDepth : std::int32_t {
+    Float16 = 0,
+    Compact = 1,
+};
+enum class WindowBackdrop : std::int32_t {
+    None = 0,
+    Mica = 1,
+    MicaAlt = 2,
+    Acrylic = 3,
+    Blur = 4,
 };
 enum class WritingTools : std::int32_t {
     Default = 0,
@@ -259,12 +590,17 @@ enum class WritingTools : std::int32_t {
     Limited = 2,
     Complete = 3,
 };
+using Caret = rune_caret_t;
 using Color = rune_color_t;
+using Env = rune_env_t;
 using Mods = rune_mods_t;
+using PointerMode = rune_pointermode_t;
+using Reveal = rune_reveal_t;
 using ScrollSpec = rune_scrollspec_t;
 using Shadow = rune_shadow_t;
 using Spring = rune_spring_t;
 using SpringPair = rune_springpair_t;
+using SystemContrast = rune_systemcontrast_t;
 using TextSubstitutions = rune_textsubstitutions_t;
 
 }  // namespace rune

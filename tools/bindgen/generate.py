@@ -11,8 +11,9 @@ import sys
 from pathlib import Path
 
 import cpp_api
-import el_methods
 from c_header import Header
+from conversions import HANDLES
+from methods import Reader, enums
 from rust_abi import AbiError, functions, structs
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,19 +29,23 @@ def generate(checkout: Path) -> tuple[dict[str, str], str]:
     commit = (checkout / "RUNE_COMMIT").read_text().strip()
     index = (checkout / "rune" / "docs" / "api-index.md").read_text()
     records = {path: name for name, path in re.findall(r"^impl From<(R_\w+)> for ([\w:]+) ", generated, re.MULTILINE)}
-    enums = el_methods.enums(generated)
-    el = el_methods.read(generated, index, enums, exports)
-    constants, methods = cpp_api.constants(exports, records), cpp_api.methods(el)
+    converted = enums(generated)
+    reader = Reader(generated, index, converted, records)
+    el = reader.el(exports)
+    handles = [reader.handle(exports, name) for name in HANDLES]
+    apis = [el, *handles]
+    constants, methods, classes = cpp_api.constants(exports, records), cpp_api.methods(el), cpp_api.handles(handles)
     files = {
         "include/rune/rune_capi.h": Header(mirrors).render(exports, commit),
-        "include/rune/types.hpp": cpp_api.types(enums, records, constants + methods),
+        "include/rune/types.hpp": cpp_api.types(converted, records, constants + methods + classes),
         "include/rune/constants.hpp": constants,
         "include/rune/el_methods.inc": methods,
-        "src/el_callbacks.cpp": cpp_api.callbacks(el),
-        "docs/el-coverage.md": cpp_api.coverage(el),
+        "include/rune/handles.hpp": classes,
+        "src/callbacks.cpp": cpp_api.callbacks(reader.callbacks),
+        "docs/coverage.md": cpp_api.coverage(apis),
     }
-    summary = (f"{len(exports)} C functions, {len(mirrors)} structs, {len(el.methods)} El methods, "
-               f"{len(el.skipped)} El functions skipped")
+    summary = f"{len(exports)} C functions, {len(mirrors)} structs" + "".join(
+        f", {api.type} {len(api.methods)}/{len(api.methods) + len(api.skipped)}" for api in apis)
     return files, summary
 
 

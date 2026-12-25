@@ -1,10 +1,12 @@
 #pragma once
 
+#include <concepts>
 #include <cstddef>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
+#include <type_traits>
 #include <typeinfo>
 #include <utility>
 #include <vector>
@@ -31,12 +33,30 @@ struct Scene {
     std::function<void(S&)> apply;
 };
 
+/// The function that builds the interface from the state. It can also take a `Cx&`.
+template <class S>
+class View {
+public:
+    template <class F>
+        requires(!std::same_as<std::remove_cvref_t<F>, View> && std::is_invocable_r_v<El, F&, const S&, Cx&>)
+    View(F&& function) : function_(std::forward<F>(function)) {}
+
+    template <class F>
+        requires(!std::same_as<std::remove_cvref_t<F>, View> && std::is_invocable_r_v<El, F&, const S&>)
+    View(F&& function) : function_([f = std::forward<F>(function)](const S& state, Cx&) mutable { return f(state); }) {}
+
+    El operator()(const S& state, Cx& cx) const { return function_(state, cx); }
+
+private:
+    std::function<El(const S&, Cx&)> function_;
+};
+
 template <class S>
 struct App {
     std::string title;
     Size size;
     std::function<S()> init = [] { return S{}; };
-    std::function<El(const S&)> view;
+    View<S> view;
     std::vector<Scene<S>> scenes = {};
     std::optional<Size> min_size = {};
     Families families = {};
@@ -58,7 +78,7 @@ public:
     virtual ~AnyApp() = default;
     virtual const std::type_info& state_type() const = 0;
     virtual void* make_state() = 0;
-    virtual El view(const void* state) = 0;
+    virtual El view(const void* state, Cx& cx) = 0;
     virtual void apply_scene(std::size_t index, void* state) = 0;
 };
 
@@ -69,7 +89,7 @@ public:
 
     const std::type_info& state_type() const override { return typeid(S); }
     void* make_state() override { return states_.emplace_back(std::make_unique<S>(app_.init())).get(); }
-    El view(const void* state) override { return app_.view(*static_cast<const S*>(state)); }
+    El view(const void* state, Cx& cx) override { return app_.view(*static_cast<const S*>(state), cx); }
     void apply_scene(std::size_t index, void* state) override { app_.scenes.at(index).apply(*static_cast<S*>(state)); }
 
 private:

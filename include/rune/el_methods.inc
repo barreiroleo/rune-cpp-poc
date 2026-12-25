@@ -85,7 +85,7 @@ El disabled(bool disabled) && { return apply(rune_gen_el_disabled, disabled); }
 El expanded(bool open) && { return apply(rune_gen_el_expanded, open); }
 /// The kind of interactive popup this element triggers (ARIA `aria-haspopup`).
 El has_popup(HasPopup kind) && { return apply(rune_gen_el_has_popup, static_cast<std::int32_t>(kind)); }
-/// Make this element a link to `url`, as an HTML `<a href>` is: its role is `"link"`, a press opens absolute URLs with `Tx::open_url` and relative URLs (`/docs`, `#install`) with…
+/// Make this element a link to `url`, as an HTML `<a href>` is: its role is `"link"`, a press opens absolute URLs with `open_url` and relative URLs (`/docs`, `#install`) with…
 El href(std::string_view url) && {
     const auto url_text = detail::utf8(url);
     return apply(rune_gen_el_href, url_text.ptr, url_text.len);
@@ -208,7 +208,7 @@ El anchored_in(std::string_view boundary_key) && {
 }
 /// Distance the fit and edge clamp keep between this `anchored` or `anchored_fit` overlay and its window or `anchored_in` boundary edges, in window points.
 El anchored_margin(float margin) && { return apply(rune_gen_el_anchored_margin, margin); }
-/// Position an out-of-flow overlay on `side` of an explicit window-point rectangle `rect = [x, y, w, h]` (such as a text caret from `crate::Cx::caret` or a canvas point), aligned…
+/// Position an out-of-flow overlay on `side` of an explicit window-point rectangle `rect = [x, y, w, h]` (such as a text caret from `crate::caret` or a canvas point), aligned…
 El anchored_rect(std::array<float, 4> rect, Side side, Align align, float gap) && { return apply(rune_gen_el_anchored_rect, rect[0], rect[1], rect[2], rect[3], static_cast<std::int32_t>(side), static_cast<std::int32_t>(align), gap); }
 /// `anchored_rect` with viewport/boundary sizing matching `anchored_fit`: clamps main-axis and cross-axis length to the available room inside the window or…
 El anchored_rect_fit(std::array<float, 4> rect, Side side, Align align, float gap) && { return apply(rune_gen_el_anchored_rect_fit, rect[0], rect[1], rect[2], rect[3], static_cast<std::int32_t>(side), static_cast<std::int32_t>(align), gap); }
@@ -373,7 +373,7 @@ El focus_group_memory(bool remember) && { return apply(rune_gen_el_focus_group_m
 El focus_group_wrap(bool wrap) && { return apply(rune_gen_el_focus_group_wrap, wrap); }
 /// A menu or list row's highlight: painted while focused from the keyboard or pointer, and moving the pointer over the row focuses it, so keys and mouse share one highlight (NSMenu).
 El focus_highlight(Color color) && { return apply(rune_gen_el_focus_highlight, color); }
-/// Take pointer-press focus even under `Cx::keyboard_focus_only` (or overriding an earlier `keyboard_focus_only`).
+/// Take pointer-press focus even under `keyboard_focus_only` (or overriding an earlier `keyboard_focus_only`).
 El focus_on_press() && { return apply(rune_gen_el_focus_on_press); }
 /// Return focus to this keyed trigger (or its first focusable child) when removed.
 El focus_return(std::string_view trigger) && {
@@ -392,7 +392,7 @@ El focus_ring_for(std::string_view key, float width, float offset, Color color) 
 /// Explicit outer corner radius in points for this element's focus ring, independent of its own `radius` or `corners`.
 El focus_ring_radius(float radius) && { return apply(rune_gen_el_focus_ring_radius, radius); }
 El focus_selected(bool selected) && { return apply(rune_gen_el_focus_selected, selected); }
-/// `focus_within_ring` that shows only while the keyboard put focus on this element or inside it (a Tab, an arrow, `Tx::focus` with a ring), as a web field's own…
+/// `focus_within_ring` that shows only while the keyboard put focus on this element or inside it (a Tab, an arrow, `focus` with a ring), as a web field's own…
 El focus_visible_within_ring(float width, float offset, Color color) && { return apply(rune_gen_el_focus_visible_within_ring, width, offset, color); }
 /// While focus is on this element or anywhere inside it, from the pointer or the keyboard, it draws none of its `box_shadow`s and no `hover` fill, as a CSS field whose…
 El focus_within_flat() && { return apply(rune_gen_el_focus_within_flat); }
@@ -407,7 +407,7 @@ El focus_within_ring_except(std::string_view key) && {
 El focusable(bool enabled) && { return apply(rune_gen_el_focusable, enabled); }
 /// Hover passes through this layer to what lies under it (the dismiss layer under a menu that isn't modal): the layer still takes its presses, and the elements under the pointer…
 El hover_passes_below() && { return apply(rune_gen_el_hover_passes_below); }
-/// Reachable via Tab, modal initial focus, `Tx::focus` and assistive technology (`Focus`), while pointer clicks run `on_press` without focusing this element (as AppKit's…
+/// Reachable via Tab, modal initial focus, `focus` and assistive technology (`Focus`), while pointer clicks run `on_press` without focusing this element (as AppKit's…
 El keyboard_focus_only() && { return apply(rune_gen_el_keyboard_focus_only); }
 /// Preferred initial control when `F6` / `Shift+F6` cycles into this element's enclosing landmark (`banner`, `navigation`, `main`, `complementary`, `form`, `search`, or a labelled…
 El landmark_entry() && { return apply(rune_gen_el_landmark_entry); }
@@ -439,7 +439,7 @@ El modal_wheel_outside(bool enabled) && { return apply(rune_gen_el_modal_wheel_o
 El no_focus_follows() && { return apply(rune_gen_el_no_focus_follows); }
 /// No focus ring: not the default one, and not one set with `focus_ring`.
 El no_focus_ring() && { return apply(rune_gen_el_no_focus_ring); }
-/// Opt out of Return-key activation even when a role or context default would accept it (such as a manual-activation `tab`, `Cx::press_on_return`, or `Cx::web_focus`).
+/// Opt out of Return-key activation even when a role or context default would accept it (such as a manual-activation `tab`, `press_on_return`, or `web_focus`).
 El no_press_on_return() && { return apply(rune_gen_el_no_press_on_return); }
 /// Escape closes this open surface, wherever focus is, as a web popover's light dismiss: `f` runs for an unmodified Escape, once per press, that the focused element's own key…
 template <detail::StateHandlerFor<void(Tx&)> F>
@@ -475,13 +475,13 @@ El on_step_limit(F&& f) && {
 El preserve_focus_on_press(bool enabled) && { return apply(rune_gen_el_preserve_focus_on_press, enabled); }
 /// A press on this layer (the scrim under a context menu) focuses what a press there would focus without it: the focusable scroll region under the pointer, as a web page's press…
 El press_focuses_below() && { return apply(rune_gen_el_press_focuses_below); }
-/// Return presses this element while it has focus (as Space does), without enabling `Cx::press_on_return` or `Cx::web_focus` window-wide.
+/// Return presses this element while it has focus (as Space does), without enabling `press_on_return` or `web_focus` window-wide.
 El press_on_return() && { return apply(rune_gen_el_press_on_return); }
 /// Hold press state on unmodified Space key-down and activate on Space key-up instead of Rune's default Space-down activation.
 El press_on_space_release() && { return apply(rune_gen_el_press_on_space_release); }
 /// On an `virtualize` stack with eager child rows, reveal its `focus_selected` child row when the selected key changes, even while another control owns keyboard focus.
 El reveal_selected(bool enabled) && { return apply(rune_gen_el_reveal_selected, enabled); }
-/// Per-element override for `press_on_space_release` and `Cx::press_on_space_release`: `true` activates on Space key-up, `false` keeps Space-down activation even when enabled…
+/// Per-element override for `press_on_space_release` and `press_on_space_release`: `true` activates on Space key-up, `false` keeps Space-down activation even when enabled…
 El space_activates_on_release(bool on) && { return apply(rune_gen_el_space_activates_on_release, on); }
 /// Keep this control in the `Tab` / `Shift+Tab` order even when system Full Keyboard Access is off and `App::tab_visits_controls` is `false`.
 El tab_always(bool enabled) && { return apply(rune_gen_el_tab_always, enabled); }
@@ -574,7 +574,7 @@ El key_context_kv(std::string_view key, std::string_view value) && {
     const auto value_text = detail::utf8(value);
     return apply(rune_gen_el_key_context_kv, key_text.ptr, key_text.len, value_text.ptr, value_text.len);
 }
-/// Marks this element's handlers and text edits as local to the active window in shared-state windows (`App::shared_window`, `Tx::open_shared_window`) and sibling web islands…
+/// Marks this element's handlers and text edits as local to the active window in shared-state windows (`App::shared_window`, `open_shared_window`) and sibling web islands…
 El local_only(bool local_only) && { return apply(rune_gen_el_local_only, local_only); }
 /// Registers a focus-scoped handler for string command ID `id` (aligning with `MenuItem::id` and `Keymap` bindings).
 template <detail::StateHandlerFor<bool(Tx&)> F>
@@ -607,10 +607,25 @@ template <detail::StateHandlerFor<void(Tx&)> F>
 El on_double_press(F&& handler) && {
     return apply(rune_gen_el_on_double_presstx, detail::state_handler<void(Tx&)>(std::forward<F>(handler)));
 }
+/// Receives Down, Move, then Up.
+template <detail::StateHandlerFor<void(Drag&, Tx&)> F>
+El on_drag(F&& f) && {
+    return apply(rune_gen_el_on_drag, detail::state_handler<void(Drag&, Tx&)>(std::forward<F>(f)));
+}
 /// Called when a `drag_out` drag starts, after the drag image was taken, so the app can style the source while it's dragged.
 template <detail::StateHandlerFor<void(Tx&)> F>
 El on_drag_start(F&& f) && {
     return apply(rune_gen_el_on_drag_start, detail::state_handler<void(Tx&)>(std::forward<F>(f)));
+}
+/// A finger that lands within `width` points of the window's `edge` (measured across `[0, safe_inset + width]` using `Runtime::set_safe_area` or browser safe-area insets) and…
+template <detail::StateHandlerFor<void(Drag&, Tx&)> F>
+El on_edge_drag(SwipeEdge edge, float width, F&& f) && {
+    return apply(rune_gen_el_on_edge_drag, static_cast<std::int32_t>(edge), width, detail::state_handler<void(Drag&, Tx&)>(std::forward<F>(f)));
+}
+/// Begins a drag stream once a primary pointer press (touch, mouse, or pen) stays held within movement slop for the element's hold threshold (`long_press_delay`, defaulting to…
+template <detail::StateHandlerFor<void(Drag&, Tx&)> F>
+El on_long_press_drag(F&& f) && {
+    return apply(rune_gen_el_on_long_press_drag, detail::state_handler<void(Drag&, Tx&)>(std::forward<F>(f)));
 }
 /// A middle click (a browser's `auxclick` with the wheel button): the middle button went down on this element, or one inside it that doesn't take the middle button itself, and…
 template <detail::StateHandlerFor<void()> F>
@@ -753,7 +768,7 @@ El on_spellcheck(bool on, F&& f) && {
 }
 /// Insert a newline on plain `Return` (`Key::Enter`) in a multi-line text field instead of submitting, and submit on the platform's primary shortcut modifier plus `Return`…
 El return_inserts_newline(bool on) && { return apply(rune_gen_el_return_inserts_newline, on); }
-/// Scroll enclosing scroll viewports to bring this text field's caret into view when it gains focus (via Tab, F6, `Tx::focus`, `TextEdit::focused`, modal focus, a click on a…
+/// Scroll enclosing scroll viewports to bring this text field's caret into view when it gains focus (via Tab, F6, `focus`, `TextEdit::focused`, modal focus, a click on a…
 El reveal_caret_on_focus(bool on) && { return apply(rune_gen_el_reveal_caret_on_focus, on); }
 /// Show the plain characters of a `secure` text element or text input while keeping all other secure protections (no undo, copy, cut, selection, IME or accessibility text…
 El revealed(bool revealed) && { return apply(rune_gen_el_revealed, revealed); }
@@ -895,7 +910,7 @@ El mt(float m) && { return apply(rune_gen_el_mt, m); }
 El mx(float m) && { return apply(rune_gen_el_mx, m); }
 /// Top and bottom margin together (CSS `margin-block`).
 El my(float m) && { return apply(rune_gen_el_my, m); }
-/// Opt a disabled control (and its descendants) out of `Cx::disabled_cursor` and `Cx::press_cursor`'s disabled-control arrow stop, so the cursor of what it sits in—including an…
+/// Opt a disabled control (and its descendants) out of `disabled_cursor` and `press_cursor`'s disabled-control arrow stop, so the cursor of what it sits in—including an…
 El no_disabled_cursor() && { return apply(rune_gen_el_no_disabled_cursor); }
 /// A part of a `.window_drag()` or `.window_drag_only()` band that keeps its presses: a press, double press or secondary click on it, or on a bare child of it, neither moves…
 El no_window_drag() && { return apply(rune_gen_el_no_window_drag); }
@@ -1003,15 +1018,15 @@ El animate_layout() && { return apply(rune_gen_el_animate_layout); }
 El animated_changes() && { return apply(rune_gen_el_animated_changes); }
 /// Removes any `motion_blur` configuration without allocating cold storage if unset.
 El clear_motion_blur() && { return apply(rune_gen_el_clear_motion_blur); }
-/// Play this element's entrance `transition` even in a `Tx::instant` commit, while its layout still snaps immediately and removals in an instant commit still unmount at once.
+/// Play this element's entrance `transition` even in a `instant` commit, while its layout still snaps immediately and removals in an instant commit still unmount at once.
 El enter_in_instant() && { return apply(rune_gen_el_enter_in_instant); }
 /// When an animated commit changes this element's width (a side panel springing open beside a column of text), it and everything in it take the layout they land at in that frame…
 El hold_landing_width() && { return apply(rune_gen_el_hold_landing_width); }
-/// Land every change inside this element at once, as a `Tx::instant` commit would, even in a commit that animates the rest of the window: its own and its subtree's layout, opacity…
+/// Land every change inside this element at once, as a `instant` commit would, even in a commit that animates the rest of the window: its own and its subtree's layout, opacity…
 El instant_changes() && { return apply(rune_gen_el_instant_changes); }
 /// Mount what this element and its subtree gain whole, as on a first frame, in any commit: no entrance effect, whatever their transitions.
 El instant_entrances() && { return apply(rune_gen_el_instant_entrances); }
-/// Start the destination's fill at `color` instead of transparent when this keyed element is the source of `Tx::launch` or `Tx::launch_gated`.
+/// Start the destination's fill at `color` instead of transparent when this keyed element is the source of `launch` or `launch_gated`.
 El launch_fill(Color color) && { return apply(rune_gen_el_launch_fill, color); }
 /// When this element travels, its leading edge moves on `lead` and its trailing edge on `trail` (width leads).
 El lead(Spring lead, Spring trail) && { return apply(rune_gen_el_lead, lead, trail); }
@@ -1190,7 +1205,7 @@ El scroll_anchor() && { return apply(rune_gen_el_scroll_anchor); }
 El scroll_anchor_off_top() && { return apply(rune_gen_el_scroll_anchor_off_top); }
 /// On a scroll viewport, fade its top and bottom edges over `width` points (16–32 reads well), each only while content is hidden under it: the fade's strength is the hidden extent…
 El scroll_edge_fade(float width) && { return apply(rune_gen_el_scroll_edge_fade, width); }
-/// On a scroll viewport, the space `Tx::scroll_into_view` leaves between a revealed row and the edge it scrolls to, like CSS `scroll-padding`.
+/// On a scroll viewport, the space `scroll_into_view` leaves between a revealed row and the edge it scrolls to, like CSS `scroll-padding`.
 El scroll_margin(float pts) && { return apply(rune_gen_el_scroll_margin, pts); }
 /// Shorthand that toggles `PointerKind::Mouse` in this viewport's `scroll_drag_pointer_kinds` set without altering `PointerKind::Touch` or `PointerKind::Pen`.
 El scroll_mouse_drag(bool enabled) && { return apply(rune_gen_el_scroll_mouse_drag, enabled); }
@@ -1560,7 +1575,7 @@ El icon_progress(float progress) && { return apply(rune_gen_el_icon_progress, pr
 El icon_rotation(float radians) && { return apply(rune_gen_el_icon_rotation, radians); }
 /// Multiplies the SVG `stroke-width` of every stroked element in an `icon` by `scale` (default `1.0`), keeping strokes optically balanced across small and large sizes.
 El icon_stroke_scale(float scale) && { return apply(rune_gen_el_icon_stroke_scale, scale); }
-/// Opt this element into (`true`) or out of (`false`) system Smart Invert exemption (`Cx::invert_colors`).
+/// Opt this element into (`true`) or out of (`false`) system Smart Invert exemption (`invert_colors`).
 El ignores_invert_colors(bool ignore) && { return apply(rune_gen_el_ignores_invert_colors, ignore); }
 /// Chooses how this element's `pixels` / `pixels_fit` / `pixels_wrap` / `pixels_tile` / `native_surface` / `video` / `web_image` is…
 El image_filter(ImageFilter filter) && { return apply(rune_gen_el_image_filter, static_cast<std::int32_t>(filter)); }

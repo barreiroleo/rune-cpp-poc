@@ -2,6 +2,7 @@
 
 #include <rune/rune.hpp>
 
+#include <array>
 #include <map>
 #include <memory>
 #include <optional>
@@ -39,7 +40,7 @@ El button(F&& handler) {
     return target().on_press(std::forward<F>(handler));
 }
 
-void run(std::function<El(const State&)> view) {
+void run(rune::View<State> view) {
     rune::run<State>({.title = "Test", .size = {200, 200}, .view = std::move(view)});
 }
 
@@ -65,6 +66,22 @@ void handler_arguments() {
     run([&](const State&) { return target().with(interactive); });
     expect(hovered, "the hover handler gets its argument");
     expect(presses == 1, "the press handler can use Tx");
+}
+
+void handle_results() {
+    std::array<float, 2> size{};
+    std::optional<std::string> hovered;
+    std::optional<std::string> missing = "unset";
+    run([&](const State&, rune::Cx& cx) {
+        size = cx.window_size();
+        return button([&](State&, rune::Tx& tx) {
+            hovered = tx.hovered();
+            missing = tx.key_context_value("missing");
+        });
+    });
+    expect(size == std::array{200.0f, 200.0f}, "an array result arrives in order");
+    expect(hovered == "switch", "a text result is copied");
+    expect(!missing, "a missing result is empty");
 }
 
 void handler_throws() {
@@ -149,7 +166,7 @@ void run_twice() {
 int main() {
     const std::map<std::string, void (*)()> cases{
         {"handlers_are_released", handlers_are_released}, {"handler_arguments", handler_arguments},
-        {"handler_throws", handler_throws},
+        {"handle_results", handle_results}, {"handler_throws", handler_throws},
         {"view_throws", view_throws}, {"moved_element", moved_element},
         {"nested_view_failure", nested_view_failure}, {"rust_panic", rust_panic},
         {"wrong_state", wrong_state}, {"invalid_text", invalid_text}, {"escaped_element", escaped_element},

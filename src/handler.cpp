@@ -1,6 +1,6 @@
 #include "rune/handler.hpp"
 
-#include "el_callbacks.hpp"
+#include "callbacks.hpp"
 #include "rune/rune_capi.h"
 
 namespace rune::detail {
@@ -12,7 +12,7 @@ void release(std::size_t handle) { delete static_cast<Handler*>(pointer(handle))
 void register_callbacks() {
     [[maybe_unused]] static const bool registered = [] {
         rune_set_release(release);
-        register_el_callbacks();
+        register_generated_callbacks();
         return true;
     }();
 }
