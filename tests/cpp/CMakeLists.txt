@@ -7,18 +7,26 @@ add_test(NAME text COMMAND text_test)
 add_executable(boundary_test boundary_test.cpp)
 target_link_libraries(boundary_test PRIVATE rune::rune)
 # Rune registers its callbacks per process, and reads its arguments, so each case is a process.
-foreach(case IN ITEMS handlers_are_released handler_throws view_throws moved_element nested_view_failure
+foreach(case IN ITEMS handlers_are_released handler_arguments handler_throws view_throws moved_element nested_view_failure
                       rust_panic wrong_state invalid_text escaped_element nested_run run_twice)
   add_test(NAME boundary.${case} COMMAND boundary_test --script "${click}" --snap "${case}.png")
   set_tests_properties(boundary.${case} PROPERTIES ENVIRONMENT "RUNE_TEST_CASE=${case}")
 endforeach()
 
-set(HELLO_RUST "" CACHE FILEPATH "hello_rust built from rune-dotnet, to compare hello with")
-if(HELLO_RUST)
-  foreach(case IN ITEMS initial on click)
-    add_test(NAME hello.${case} COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/compare_hello.sh"
-             "$<TARGET_FILE:hello>" "${HELLO_RUST}" ${case} "${click}")
-  endforeach()
+set(RUST_TWINS "" CACHE PATH "Directory with hello_rust and todo_rust, built from rune-dotnet")
+if(RUST_TWINS)
+  function(compare_twin example case)
+    add_test(NAME ${example}.${case} COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/compare_twin.sh"
+             "$<TARGET_FILE:${example}>" "${RUST_TWINS}/${example}_rust" ${example}-${case} ${ARGN})
+  endfunction()
+  compare_twin(hello initial)
+  compare_twin(hello on --scene on)
+  compare_twin(hello click --script "${click}")
+  compare_twin(todo initial)
+  # The script presses rows that the default window scrolls out of view.
+  set(todo_script --size 360x480 --script "${CMAKE_CURRENT_SOURCE_DIR}/todo.json")
+  compare_twin(todo edit ${todo_script})
+  compare_twin(todo moving ${todo_script} --at 1.35)
 endif()
 
 # For builds with -fsanitize=address.

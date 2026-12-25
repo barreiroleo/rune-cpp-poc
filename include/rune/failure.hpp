@@ -5,6 +5,7 @@
 #include <exception>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 #include "rune_capi.h"
 
@@ -37,10 +38,10 @@ inline void check_failure() {
 template <class R, class... Params, class... Args>
 R call(R (*function)(Params...), Args... args) {
     if constexpr (std::is_void_v<R>) {
-        function(args...);
+        function(std::move(args)...);
         check_failure();
     } else {
-        R result = function(args...);
+        R result = function(std::move(args)...);
         check_failure();
         return result;
     }

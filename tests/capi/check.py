@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks rune_capi.h against the Rust sources, the C# declarations and the built library."""
+"""Checks that the generated files are up to date, and rune_capi.h against the Rust sources, the C# declarations and the built library."""
 
 import argparse
 import re
@@ -10,10 +10,11 @@ from pathlib import Path
 from layout import write_assertions
 from signatures import differences
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "capi"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "bindgen"))
 from generate import generate  # noqa: E402
 
-INCLUDE = Path(__file__).resolve().parents[2] / "include" / "rune"
+ROOT = Path(__file__).resolve().parents[2]
+INCLUDE = ROOT / "include" / "rune"
 WARNINGS = ["-Wall", "-Wextra", "-Wpedantic", "-Werror"]
 COMPILERS = [
     ["gcc", "-std=c11"],
@@ -51,7 +52,8 @@ def main() -> int:
     args.work.mkdir(parents=True, exist_ok=True)
 
     header = (INCLUDE / "rune_capi.h").read_text()
-    results = [report("header is up to date", generate(args.checkout)[0] == header)]
+    files, _ = generate(args.checkout)
+    results = [report(f"{name} is up to date", (ROOT / name).read_text() == text) for name, text in files.items()]
 
     include_only = args.work / "include.c"
     include_only.write_text('#include "rune_capi.h"\n')

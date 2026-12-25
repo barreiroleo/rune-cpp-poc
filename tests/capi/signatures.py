@@ -4,7 +4,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "capi"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "bindgen"))
 from rust_abi import split_top  # noqa: E402
 
 # Types that travel the same way in a call share a class.

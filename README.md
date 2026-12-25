@@ -2,7 +2,7 @@
 
 A C++23 API for [Rune](https://github.com/anomalyco/rune), a UI framework written in Rust. It drives the original engine through the C ABI of [rune-dotnet](https://github.com/Geevo/rune-dotnet).
 
-The API covers what [`examples/hello`](examples/hello/main.cpp) needs. It runs on Linux with GCC and Clang.
+It runs on Linux with GCC and Clang. The examples are [hello](examples/hello/main.cpp) and [todo](examples/todo/main.cpp).
 
 ```cpp
 struct State { bool on = false; };
@@ -20,8 +20,11 @@ int main() {
 
 - `El` is move-only, as in Rust. Pass a named element with `std::move`.
 - A handler takes the app state by reference. Rune releases it with the element that uses it, but the compiler does not check what it captures by reference.
+- `el().with(f)` passes the element through a free function `El f(El)`, to reuse a style without leaving the chain. Rune has no such method.
 - Exceptions from the view and the handlers leave through `rune::run`. A Rust panic is a `rune::Panic`.
 - Text must be valid UTF-8, or the call throws `std::invalid_argument`.
+
+Most methods of `El` are generated. [docs/el-coverage.md](docs/el-coverage.md) lists the ones that are missing and why.
 
 ## Versions
 
@@ -42,15 +45,15 @@ cmake --build build
 ctest --test-dir build
 ```
 
-To compare `hello` with its Rust twin, build it with `--bin hello_rust` instead of `--lib`, and pass its path as `-DHELLO_RUST`.
+To compare the examples with their Rust twins, build `--bin hello_rust --bin todo_rust` instead of `--lib`, and pass their directory as `-DRUST_TWINS`.
 
-## Generate the header
+## Generate the bindings
 
 ```sh
-python3 tools/capi/generate.py <rune-dotnet> include/rune/rune_capi.h
+python3 tools/bindgen/generate.py <rune-dotnet>
 ```
 
-The generator fails if it finds a Rust type or form it does not recognize.
+This writes the C header `include/rune/rune_capi.h` and the generated part of the C++ API. It fails if it finds a Rust export it can't read, or if Rune adds a method with the name of one of ours. A method whose types have no C++ equivalent is left out and listed in the coverage file.
 
 ## Register a handler with the C ABI
 
@@ -63,7 +66,7 @@ rune_gen_el_on_press__handler__register(run_handler);
 
 Registration is global to the process, and only the first call takes effect. Several parameters can share one callback.
 
-## Check the header
+## Check the bindings
 
 This requires Linux, GCC, Clang with libc++, `rustc`, and a `librune_capi.a` built from `<rune-dotnet>`.
 
@@ -71,4 +74,4 @@ This requires Linux, GCC, Clang with libc++, `rustc`, and a `librune_capi.a` bui
 python3 tests/capi/check.py <rune-dotnet> <librune_capi.a> <temporary directory>
 ```
 
-It checks that the header is up to date, that it compiles as C11 and C++23, and that it matches the Rust structs, the C# signatures and the library's symbols.
+It checks that the generated files are up to date. It also checks that the C header compiles as C11 and C++23, and that it matches the Rust structs, the C# signatures and the library's symbols.

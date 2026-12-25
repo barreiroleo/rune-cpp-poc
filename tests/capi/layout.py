@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "capi"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "bindgen"))
 from c_header import RESERVED, struct_name  # noqa: E402
 from rust_abi import Struct, structs  # noqa: E402
 

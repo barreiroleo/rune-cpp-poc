@@ -1,15 +1,21 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
+#include <functional>
+#include <optional>
 #include <stdexcept>
 #include <string_view>
+#include <type_traits>
 #include <utility>
+#include <vector>
 
 #include "failure.hpp"
 #include "handler.hpp"
 #include "rune_capi.h"
 #include "text.hpp"
-#include "tokens.hpp"
+#include "tx.hpp"
+#include "types.hpp"
 
 namespace rune {
 
@@ -36,45 +42,31 @@ public:
         return *this;
     }
 
-    El w_full() && { return apply(rune_gen_el_w_full); }
-    El h_full() && { return apply(rune_gen_el_h_full); }
-    El size(float width, float height) && { return apply(rune_gen_el_size, width, height); }
-    El absolute(float left, float top) && { return apply(rune_gen_el_absolute, left, top); }
-    El center() && { return apply(rune_gen_el_center); }
-    El gap(float gap) && { return apply(rune_gen_el_gap, gap); }
-
-    El fill(Color color) && { return apply(rune_gen_el_fill, color); }
-    El color(Color color) && { return apply(rune_gen_el_color, color); }
-    El radius(float radius) && { return apply(rune_gen_el_radius, radius); }
-    El font(TextStyle style) && { return apply(rune_gen_el_font, style.handle); }
-    El motion(Spring spring) && { return apply(rune_gen_el_motion, spring); }
-
-    El key(std::string_view key) && { return apply_text(rune_gen_el_key, key); }
-    El role(std::string_view role) && { return apply_text(rune_gen_el_role, role); }
-    El label(std::string_view label) && { return apply_text(rune_gen_el_label, label); }
-    El checked(bool on) && { return apply(rune_gen_el_checked, on); }
-    El focusable(bool on) && { return apply(rune_gen_el_focusable, on); }
-
-    El child(El child) && { return apply(rune_gen_el_child, std::move(child).release()); }
-
-    /// `handler` runs on a press with the app state, as in `[](State& s) { s.on = !s.on; }`.
-    template <StateFunction F>
-    El on_press(F&& handler) && {
-        return apply(rune_gen_el_on_press, detail::state_handler(std::forward<F>(handler)));
+    /// Passes the element through `f` and continues with the result, so free functions can join a
+    /// chain: `el().with(card).gap(8)`. Rune's El has no such method.
+    template <class F>
+        requires std::is_invocable_r_v<El, F, El>
+    El with(F&& f) && {
+        return std::invoke(std::forward<F>(f), std::move(*this));
     }
+
+#include "el_methods.inc"
 
 private:
     explicit El(std::uint32_t id) : id_(id) {}
 
     template <class F, class... Args>
     El apply(F* function, Args... args) {
-        return El(detail::call(function, std::move(*this).release(), args...));
+        return El(detail::call(function, std::move(*this).release(), std::move(args)...));
     }
 
-    template <class F>
-    El apply_text(F* function, std::string_view text) {
-        const auto borrowed = detail::utf8(text);
-        return apply(function, borrowed.ptr, borrowed.len);
+    static std::vector<std::uint32_t> release_all(std::vector<El> elements) {
+        std::vector<std::uint32_t> ids;
+        ids.reserve(elements.size());
+        for (auto& element : elements) {
+            ids.push_back(std::move(element).release());
+        }
+        return ids;
     }
 
     // Rune never issues 0, so it marks a moved-from element.
@@ -83,6 +75,7 @@ private:
 
 inline El el() { return El::adopt(detail::call(rune_gen_rune__el)); }
 inline El col() { return El::adopt(detail::call(rune_gen_rune__col)); }
+inline El row() { return El::adopt(detail::call(rune_gen_rune__row)); }
 
 inline El text(std::string_view content) {
     const auto borrowed = detail::utf8(content);

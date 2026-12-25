@@ -23,12 +23,13 @@ struct HandlerError : std::runtime_error {
 };
 
 // Generic, by-value and wrong-arity handlers are compile errors.
-static_assert(rune::StateFunction<decltype([](State&) {})>);
-static_assert(rune::StateFunction<decltype([](const State&) mutable noexcept {})>);
-static_assert(rune::StateFunction<void (*)(State&)>);
-static_assert(!rune::StateFunction<decltype([](State) {})>);
-static_assert(!rune::StateFunction<decltype([](auto&) {})>);
-static_assert(!rune::StateFunction<decltype([] {})>);
+static_assert(rune::detail::StateHandlerFor<decltype([](State&) {}), void()>);
+static_assert(rune::detail::StateHandlerFor<decltype([](const State&) mutable noexcept {}), void()>);
+static_assert(rune::detail::StateHandlerFor<void (*)(State&), void()>);
+static_assert(!rune::detail::StateHandlerFor<decltype([](State) {}), void()>);
+static_assert(!rune::detail::StateHandlerFor<decltype([](auto&) {}), void()>);
+static_assert(!rune::detail::StateHandlerFor<decltype([] {}), void()>);
+static_assert(!rune::detail::StateHandlerFor<decltype([](State&) {}), bool()>);
 
 // click.json presses the element with the key "switch", and Rune exits if there is none.
 El target() { return el().key("switch").size(100, 100); }
@@ -51,6 +52,19 @@ void handlers_are_released() {
     });
     expect(presses == 1, "the view sees the press");
     expect(token.use_count() == 1, "every handler is destroyed");
+}
+
+void handler_arguments() {
+    bool hovered = false;
+    int presses = 0;
+    const auto interactive = [&](El e) {
+        return std::move(e)
+            .on_hover_change([&](State&, bool on, rune::Tx&) { hovered |= on; })
+            .on_press([&](State&, rune::Tx& tx) { tx.instant(); ++presses; });
+    };
+    run([&](const State&) { return target().with(interactive); });
+    expect(hovered, "the hover handler gets its argument");
+    expect(presses == 1, "the press handler can use Tx");
 }
 
 void handler_throws() {
@@ -134,7 +148,8 @@ void run_twice() {
 
 int main() {
     const std::map<std::string, void (*)()> cases{
-        {"handlers_are_released", handlers_are_released}, {"handler_throws", handler_throws},
+        {"handlers_are_released", handlers_are_released}, {"handler_arguments", handler_arguments},
+        {"handler_throws", handler_throws},
         {"view_throws", view_throws}, {"moved_element", moved_element},
         {"nested_view_failure", nested_view_failure}, {"rust_panic", rust_panic},
         {"wrong_state", wrong_state}, {"invalid_text", invalid_text}, {"escaped_element", escaped_element},
