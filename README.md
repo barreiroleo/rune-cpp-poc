@@ -1,4 +1,7 @@
-# rune-cpp
+# rune-cpp-poc
+
+> [!NOTE]
+> This is a proof of concept. It covers part of Rune's API and is not maintained.
 
 A C++23 API for [Rune](https://github.com/anomalyco/rune), a UI framework written in Rust. It drives the original engine through the C ABI of [rune-dotnet](https://github.com/Geevo/rune-dotnet).
 
