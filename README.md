@@ -7,6 +7,12 @@ A C++23 API for [Rune](https://github.com/anomalyco/rune), a UI framework writte
 
 Depending on rune-dotnet is a shortcut. Rune has no C ABI, and C++ can't call its generic methods and closures directly. rune-dotnet already exports them to C, which let this proof of concept focus on the C++ API. A lasting version should generate its own C ABI from Rune.
 
+<p align="center">
+  <a href="docs/screenshots/hello.png"><img src="docs/screenshots/hello.png" height="220" alt="The hello example, a switch with the label Lights off"></a>
+  <a href="docs/screenshots/todo.png"><img src="docs/screenshots/todo.png" height="220" alt="The todo example, a list of tasks with a progress bar"></a>
+  <a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" height="220" alt="The settings example, a window with theme, accent and animation controls"></a>
+</p>
+
 It runs on Linux with GCC and Clang. The examples are [hello](examples/hello/main.cpp), [todo](examples/todo/main.cpp) and [settings](examples/settings/main.cpp).
 
 ```cpp
