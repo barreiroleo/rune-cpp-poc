@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.28)
+project(rune-cpp LANGUAGES CXX)
+
+set(RUNE_CAPI_LIBRARY "" CACHE FILEPATH "librune_capi.a built from rune-dotnet")
+if(NOT EXISTS "${RUNE_CAPI_LIBRARY}")
+  message(FATAL_ERROR "Set RUNE_CAPI_LIBRARY to the librune_capi.a built from rune-dotnet. See README.md.")
+endif()
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  message(FATAL_ERROR "Only Linux is supported.")
+endif()
+
+add_library(rune_capi STATIC IMPORTED)
+set_target_properties(rune_capi PROPERTIES IMPORTED_LOCATION "${RUNE_CAPI_LIBRARY}")
+# The system libraries that Rust's standard library and Rune use.
+target_link_libraries(rune_capi INTERFACE xkbcommon gcc_s util rt pthread m dl)
+target_link_options(rune_capi INTERFACE -Wl,--gc-sections)
+
+add_library(rune STATIC src/app.cpp src/failure.cpp src/handler.cpp src/text.cpp)
+add_library(rune::rune ALIAS rune)
+target_compile_features(rune PUBLIC cxx_std_23)
+target_include_directories(rune PUBLIC include)
+target_link_libraries(rune PUBLIC rune_capi)
+
+if(PROJECT_IS_TOP_LEVEL)
+  target_compile_options(rune PUBLIC -Wall -Wextra -Wpedantic)
+  add_executable(hello examples/hello/main.cpp)
+  target_link_libraries(hello PRIVATE rune::rune)
+  enable_testing()
+  add_subdirectory(tests/cpp)
+endif()

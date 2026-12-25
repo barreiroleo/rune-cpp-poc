@@ -1,0 +1,4 @@
+# The ABI keeps the title and the scenes for the life of the process.
+leak:rune_build_spec
+# Rune keeps the settings of each run without a window.
+leak:rune_host::app::headless_run::publish
