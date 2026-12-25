@@ -5,6 +5,16 @@
 
 A C++23 API for [Rune](https://github.com/anomalyco/rune), a UI framework written in Rust. It drives the original engine through the C ABI of [rune-dotnet](https://github.com/Geevo/rune-dotnet).
 
+## Conclusion
+
+Declarative Rune interfaces in C++ are possible, but this approach is not worth pursuing.
+
+- It has no advantage over a client-server architecture, with the interface in Rust and the C++ code in another process.
+- It loses Rune's hot reload, which only works on Rust code. This is the deal breaker.
+- Rune's external control of a running app, through `--inspect-socket`, should still work because it belongs to the engine. It has not been tested here.
+
+## How it works
+
 Depending on rune-dotnet is a shortcut. Rune has no C ABI, and C++ can't call its generic methods and closures directly. rune-dotnet already exports them to C, which let this proof of concept focus on the C++ API. A lasting version should generate its own C ABI from Rune.
 
 <p align="center">
