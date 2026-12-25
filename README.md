@@ -5,6 +5,8 @@
 
 A C++23 API for [Rune](https://github.com/anomalyco/rune), a UI framework written in Rust. It drives the original engine through the C ABI of [rune-dotnet](https://github.com/Geevo/rune-dotnet).
 
+Depending on rune-dotnet is a shortcut. Rune has no C ABI, and C++ can't call its generic methods and closures directly. rune-dotnet already exports them to C, which let this proof of concept focus on the C++ API. A lasting version should generate its own C ABI from Rune.
+
 It runs on Linux with GCC and Clang. The examples are [hello](examples/hello/main.cpp), [todo](examples/todo/main.cpp) and [settings](examples/settings/main.cpp).
 
 ```cpp
