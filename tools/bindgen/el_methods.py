@@ -4,11 +4,11 @@ import re
 from dataclasses import dataclass
 
 from conversions import Callback, Converter, Param, Unsupported
-from rust_abi import AbiError, Function
+from rust_abi import AbiError, Function, split_top
 
 PREFIX = "rune_gen_el_"
 # Members of the C++ class that Rune's El does not have.
-OWN_MEMBERS = {"adopt", "release", "with", "apply"}
+OWN_MEMBERS = {"adopt", "release", "release_all", "with", "apply"}
 
 _ENUM = re.compile(r"^fn (to_\w+)\(v: i32\) -> ([\w:]+) \{ match v \{ (.*) _ => panic!", re.MULTILINE)
 _INDEX = re.compile(r"^- `El::(\w+).*?`(?: — (.*?))? \[crates/rune-el/src/(?:el/)?([\w/.]+):\d+\]$", re.MULTILINE)
@@ -49,19 +49,12 @@ def enums(source: str) -> dict[str, Enum]:
 
 def _statements(body: str) -> list[str]:
     """The statements inside `{ guard(|| unsafe { ... }) }`."""
-    inner = body.split("unsafe {", 1)[1].rsplit("}) }", 1)[0]
-    parts, depth, begin = [], 0, 0
-    for i, char in enumerate(inner):
-        depth += (char in "([{") - (char in ")]}")
-        if char == ";" and depth == 0:
-            parts.append(inner[begin:i].strip())
-            begin = i + 1
-    return [*parts, inner[begin:].strip()]
+    return split_top(body.split("unsafe {", 1)[1].rsplit("}) }", 1)[0], ";", ("([{", ")]}"))
 
 
 class _Reader:
-    def __init__(self, source: str, index: str):
-        self.converter = Converter({k: v.path for k, v in enums(source).items()})
+    def __init__(self, source: str, index: str, enums: dict[str, Enum]):
+        self.converter = Converter({k: v.path for k, v in enums.items()})
         self.results = {int(n): r for n, r in _CB_RESULT.findall(source)}
         self.docs = {name: (doc, path) for name, doc, path in _INDEX.findall(index)}
 
@@ -98,8 +91,8 @@ class _Reader:
         return Method(match[1], function, params, doc, path.split("/")[0].removesuffix(".rs")), callbacks
 
 
-def read(source: str, index: str, exports: list[Function]) -> ElApi:
-    reader, api = _Reader(source, index), ElApi([], {}, [])
+def read(source: str, index: str, enums: dict[str, Enum], exports: list[Function]) -> ElApi:
+    reader, api = _Reader(source, index, enums), ElApi([], {}, [])
     for function in exports:
         if not function.name.startswith(PREFIX) or function.params[:1] != (("id", "u32"),) or function.result != "u32":
             continue

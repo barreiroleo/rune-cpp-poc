@@ -7,7 +7,7 @@ reported as unsupported instead of being given a plausible type.
 import re
 from dataclasses import dataclass, field
 
-from c_header import RESERVED, SCALARS
+from c_header import SCALARS, identifier
 
 NUMBERS = {k: v for k, v in SCALARS.items() if k[0] in "iuf" or k == "bool"}
 
@@ -25,8 +25,8 @@ class Param:
     setup: list[str] = field(default_factory=list)
     # C parameter name to C++ expression.
     arguments: dict[str, str] = field(default_factory=dict)
+    # Set if the parameter is a handler.
     signature: str | None = None
-    callback: int | None = None
 
 
 @dataclass(frozen=True)
@@ -52,97 +52,85 @@ def cpp_path(rust: str) -> str:
     return rest
 
 
-def _scalar(name, expression, kinds):
-    if expression == f"p_{name}" and kinds[expression] in NUMBERS:
-        return Param(name, NUMBERS[kinds[expression]], arguments={expression: name})
+# A rule takes the Rust name of the parameter, the C++ variable that holds its value, the Rust
+# expression that reads it, and the types of the C parameters.
 
 
-def _text(name, expression, kinds):
-    if re.fullmatch(rf"(intern\()?utf8\(p_{name}_p, p_{name}_l\)\)?(\.to_owned\(\))?", expression):
-        borrowed = f"{name}_text"
-        return Param(name, "std::string_view", [f"const auto {borrowed} = detail::utf8({name});"],
-                     {f"p_{name}_p": f"{borrowed}.ptr", f"p_{name}_l": f"{borrowed}.len"})
+def _scalar(rust, value, expression, kinds):
+    if expression == f"p_{rust}" and kinds[expression] in NUMBERS:
+        return Param(value, NUMBERS[kinds[expression]], arguments={expression: value})
 
 
-def _record(name, expression, kinds):
-    match = re.fullmatch(rf"(rune::[\w:]+)::from\(p_{name}\)", expression)
-    if match and kinds[f"p_{name}"].startswith("R_"):
-        return Param(name, cpp_path(match[1]), arguments={f"p_{name}": name})
+def _text(rust, value, expression, kinds):
+    if re.fullmatch(rf"(intern\()?utf8\(p_{rust}_p, p_{rust}_l\)\)?(\.to_owned\(\))?", expression):
+        borrowed = f"{rust}_text"
+        return Param(value, "std::string_view", [f"const auto {borrowed} = detail::utf8({value});"],
+                     {f"p_{rust}_p": f"{borrowed}.ptr", f"p_{rust}_l": f"{borrowed}.len"})
 
 
-def _text_style(name, expression, kinds):
-    if expression == f"*(p_{name} as *const rune::TextStyle)":
-        return Param(name, "TextStyle", arguments={f"p_{name}": f"{name}.handle"})
+def _record(rust, value, expression, kinds):
+    match = re.fullmatch(rf"(rune::[\w:]+)::from\(p_{rust}\)", expression)
+    if match and kinds[f"p_{rust}"].startswith("R_"):
+        return Param(value, cpp_path(match[1]), arguments={f"p_{rust}": value})
 
 
-def _element(name, expression, kinds):
-    if expression == f"*take(p_{name})":
-        return Param(name, "El", arguments={f"p_{name}": f"std::move({name}).release()"})
+def _text_style(rust, value, expression, kinds):
+    if expression == f"*(p_{rust} as *const rune::TextStyle)":
+        return Param(value, "TextStyle", arguments={f"p_{rust}": f"{value}.handle"})
 
 
-def _elements(name, expression, kinds):
-    if expression == f"slice_of(p_{name}_p, p_{name}_l).iter().map(|x| *take((*x))).collect::<Vec<_>>()":
-        ids = f"{name}_ids"
-        return Param(name, "std::vector<El>", [f"const auto {ids} = release_all(std::move({name}));"],
-                     {f"p_{name}_p": f"{ids}.data()", f"p_{name}_l": f"{ids}.size()"})
+def _element(rust, value, expression, kinds):
+    if expression == f"*take(p_{rust})":
+        return Param(value, "El", arguments={f"p_{rust}": f"std::move({value}).release()"})
 
 
-def _array(name, expression, kinds):
+def _elements(rust, value, expression, kinds):
+    if expression == f"slice_of(p_{rust}_p, p_{rust}_l).iter().map(|x| *take((*x))).collect::<Vec<_>>()":
+        ids = f"{rust}_ids"
+        return Param(value, "std::vector<El>", [f"const auto {ids} = release_all(std::move({value}));"],
+                     {f"p_{rust}_p": f"{ids}.data()", f"p_{rust}_l": f"{ids}.size()"})
+
+
+def _array(rust, value, expression, kinds):
     items = re.fullmatch(r"\[(p_\w+(?:, p_\w+)+)\]", expression)
     if items:
         names = items[1].split(", ")
         types = {kinds[n] for n in names}
         if len(types) == 1 and types <= NUMBERS.keys():
             element = NUMBERS[types.pop()]
-            return Param(name, f"std::array<{element}, {len(names)}>",
-                         arguments={n: f"{name}[{i}]" for i, n in enumerate(names)})
-
-
-def _renamed(param: Param) -> Param:
-    """The parameter with a name that C++ allows."""
-    if param.name not in RESERVED:
-        return param
-
-    def rename(text: str) -> str:
-        return re.sub(rf"\b{param.name}\b", f"{param.name}_", text)
-
-    arguments = {c: rename(e) for c, e in param.arguments.items()}
-    return Param(rename(param.name), param.type, [rename(s) for s in param.setup], arguments)
+            return Param(value, f"std::array<{element}, {len(names)}>",
+                         arguments={n: f"{value}[{i}]" for i, n in enumerate(names)})
 
 
 class Converter:
     def __init__(self, enums: dict[str, str]):
         self.enums = enums  # Conversion function to Rust path.
 
-    def _enum(self, name, expression, kinds):
-        match = re.fullmatch(rf"(to_\w+)\(p_{name}\)", expression)
+    def _enum(self, rust, value, expression, kinds):
+        match = re.fullmatch(rf"(to_\w+)\(p_{rust}\)", expression)
         if match and match[1] in self.enums:
-            return Param(name, cpp_path(self.enums[match[1]]),
-                         arguments={f"p_{name}": f"static_cast<std::int32_t>({name})"})
+            return Param(value, cpp_path(self.enums[match[1]]),
+                         arguments={f"p_{rust}": f"static_cast<std::int32_t>({value})"})
 
-    def _optional(self, name, expression, kinds):
-        match = re.fullmatch(rf"if p_{name}_has \{{ Some\((.*)\) \}} else \{{ None \}}", expression)
-        if not match:
+    def _optional(self, rust, value, expression, kinds):
+        match = re.fullmatch(rf"if p_{rust}_has \{{ Some\((.*)\) \}} else \{{ None \}}", expression)
+        inner = match and self._plain(rust, f"{rust}_value", match[1], kinds)
+        if not inner or inner.type.startswith("std::array") or inner.type == "El":
             return None
-        inner = self._plain(name, match[1], kinds)
-        if inner is None or inner.type.startswith("std::array") or inner.type == "El":
-            return None
-        value = f"{name}_value"
-        swap = {c: re.sub(rf"\b{name}\b", value, e) for c, e in inner.arguments.items()}
-        setup = [f"const auto {value} = {name}.value_or({inner.type}{{}});"]
-        setup += [re.sub(rf"\({name}\)", f"({value})", line) for line in inner.setup]
-        return Param(name, f"std::optional<{inner.type}>", setup, {f"p_{name}_has": f"{name}.has_value()", **swap})
+        setup = [f"const auto {inner.name} = {value}.value_or({inner.type}{{}});", *inner.setup]
+        return Param(value, f"std::optional<{inner.type}>", setup,
+                     {f"p_{rust}_has": f"{value}.has_value()", **inner.arguments})
 
-    def _plain(self, name, expression, kinds):
+    def _plain(self, *parameter):
         for rule in (_scalar, _text, _record, _text_style, _element, _elements, _array, self._enum):
-            if param := rule(name, expression, kinds):
+            if param := rule(*parameter):
                 return param
         return None
 
     def param(self, name: str, expression: str, kinds: dict[str, str]) -> Param:
-        found = self._plain(name, expression, kinds) or self._optional(name, expression, kinds)
-        if found:
-            return _renamed(found)
+        parameter = (name, identifier(name), expression, kinds)
+        if found := self._plain(*parameter) or self._optional(*parameter):
+            return found
         if match := re.search(r"rune(?:_\w+)?::[\w:]+(?:<.*?>)?", expression):
             raise Unsupported(f"`{match[0]}`")
         raise Unsupported("a compound value")
@@ -158,9 +146,8 @@ class Converter:
             raise Unsupported("a handler without mutable access to the state")
         number = int(head[3])
         callback = _callback(number, kinds[1:], results[number], head[4], f"p_{name}_h.id()")
-        param = Param(name, "F&&", arguments={f"p_{name}": f"detail::state_handler<{callback.signature}>(std::forward<F>({name}))"},
-                      signature=callback.signature, callback=number)
-        return param, callback
+        argument = f"detail::state_handler<{callback.signature}>(std::forward<F>({name}))"
+        return Param(name, "F&&", arguments={f"p_{name}": argument}, signature=callback.signature), callback
 
 
 def _callback(number: int, kinds: list[str], result: str, passed: str, handle: str) -> Callback:

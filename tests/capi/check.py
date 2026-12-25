@@ -7,13 +7,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-from layout import write_assertions
-from signatures import differences
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "bindgen"))
-from generate import generate  # noqa: E402
-
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "bindgen"))
+from generate import generate  # noqa: E402
+from layout import write_assertions  # noqa: E402
+from signatures import differences  # noqa: E402
+
 INCLUDE = ROOT / "include" / "rune"
 WARNINGS = ["-Wall", "-Wextra", "-Wpedantic", "-Werror"]
 COMPILERS = [

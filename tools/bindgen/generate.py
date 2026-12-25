@@ -13,7 +13,7 @@ from pathlib import Path
 import cpp_api
 import el_methods
 from c_header import Header
-from rust_abi import AbiError, callback_uses, functions, structs
+from rust_abi import AbiError, functions, structs
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -25,15 +25,15 @@ def generate(checkout: Path) -> tuple[dict[str, str], str]:
     generated = (source / "generated.rs").read_text()
     exports = functions(handwritten) + functions(generated)
     mirrors = structs(handwritten) + structs(generated)
-    uses = callback_uses(generated, exports)
     commit = (checkout / "RUNE_COMMIT").read_text().strip()
     index = (checkout / "rune" / "docs" / "api-index.md").read_text()
     records = {path: name for name, path in re.findall(r"^impl From<(R_\w+)> for ([\w:]+) ", generated, re.MULTILINE)}
-    el = el_methods.read(generated, index, exports)
+    enums = el_methods.enums(generated)
+    el = el_methods.read(generated, index, enums, exports)
     constants, methods = cpp_api.constants(exports, records), cpp_api.methods(el)
     files = {
-        "include/rune/rune_capi.h": Header(mirrors).render(exports, uses, commit),
-        "include/rune/types.hpp": cpp_api.types(el_methods.enums(generated), records, constants + methods),
+        "include/rune/rune_capi.h": Header(mirrors).render(exports, commit),
+        "include/rune/types.hpp": cpp_api.types(enums, records, constants + methods),
         "include/rune/constants.hpp": constants,
         "include/rune/el_methods.inc": methods,
         "src/el_callbacks.cpp": cpp_api.callbacks(el),

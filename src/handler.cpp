@@ -10,12 +10,11 @@ void release(std::size_t handle) { delete static_cast<Handler*>(pointer(handle))
 
 /// Registration lasts for the process, so it happens before the first handle crosses.
 void register_callbacks() {
-    static const bool registered = [] {
+    [[maybe_unused]] static const bool registered = [] {
         rune_set_release(release);
         register_el_callbacks();
         return true;
     }();
-    static_cast<void>(registered);
 }
 
 }  // namespace

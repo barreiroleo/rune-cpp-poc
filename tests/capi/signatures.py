@@ -1,11 +1,9 @@
 """Compares the header's signatures with the C# declarations that rune-dotnet ships."""
 
 import re
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "bindgen"))
-from rust_abi import split_top  # noqa: E402
+from rust_abi import split_top
 
 # Types that travel the same way in a call share a class.
 C_KINDS = {
@@ -19,7 +17,7 @@ CS_KINDS = {
     "float": "f32", "double": "f64", "Utf8Ref": "utf8", "global::System.Text.Rune": "i32",
 }
 _C = re.compile(r"^(\S.*?[ *])(rune_\w+)\((.*)\);$", re.MULTILINE)
-_CS = re.compile(r"\[DllImport\([^]]*\)\]([^;]*?)extern (?:unsafe )?([^;]+?) (rune_\w+?)(?:__)?\(([^;]*)\);")
+_CS = re.compile(r"\[DllImport\([^]]*\)\][^;]*?extern (?:unsafe )?([^;]+?) (rune_\w+?)(?:__)?\(([^;]*)\);")
 
 
 def _c_kind(declaration: str) -> str:
@@ -49,7 +47,7 @@ def _c_signatures(header: str) -> dict[str, list[str]]:
 def _cs_signatures(source: str) -> dict[str, list[str]]:
     enums = set(re.findall(r"\benum (\w+)", source))
     found = {}
-    for _, result, name, params in _CS.findall(source):
+    for result, name, params in _CS.findall(source):
         kinds = [_cs_kind(p.rsplit(" ", 1)[0], enums) for p in split_top(params)]
         found[name] = [_cs_kind(result, enums), *kinds]
     return found

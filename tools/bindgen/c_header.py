@@ -2,7 +2,7 @@
 
 from itertools import groupby
 
-from rust_abi import AbiError, CallbackUse, Function, Struct, closing, split_top
+from rust_abi import AbiError, Function, Struct, closing, split_top
 
 SCALARS = {
     "()": "void",
@@ -43,11 +43,7 @@ PREAMBLE = """\
  * Rune commit: {commit}
  * Rune is MIT, Copyright (c) 2026 Anomaly. rune-dotnet is MIT, Copyright (c) 2026 Geevo.
  *
- * Callback numbers change between Rune versions, and a wrong one still compiles. Refer to a handler
- * by its function and parameter instead:
- *   <function>__<param>__fn        type of the C function that runs the handler
- *   <function>__<param>__register  registers that function, once per process
- *   <function>__<param>__slot      stores the handler for a parameter that takes a slot number
+ * Callback numbers change between Rune versions, and a wrong one still compiles.
  */
 #ifndef RUNE_CAPI_H
 #define RUNE_CAPI_H
@@ -76,7 +72,8 @@ def struct_name(rust: str) -> str:
     return f"rune_{rust.removeprefix('R_').lower()}_t"
 
 
-def _identifier(name: str) -> str:
+def identifier(name: str) -> str:
+    """The name, changed if C or C++ reserves it."""
     return f"{name}_" if name in RESERVED else name
 
 
@@ -117,7 +114,7 @@ class Header:
             for _, kind in struct.fields:
                 if kind in self.structs:
                     visit(self.structs[kind])
-            fields = "".join(f"  {self.declare(k, _identifier(n))};\n" for n, k in struct.fields)
+            fields = "".join(f"  {self.declare(k, identifier(n))};\n" for n, k in struct.fields)
             name = struct_name(struct.name)
             lines.append(f"typedef struct {name} {{\n{fields}}} {name};\n")
 
@@ -126,25 +123,12 @@ class Header:
         return lines
 
     def _prototype(self, function: Function) -> str:
-        params = ", ".join(self.declare(k, _identifier(n)) for n, k in function.params)
+        params = ", ".join(self.declare(k, identifier(n)) for n, k in function.params)
         return f"{self.declare(function.result, function.name)}({params or 'void'});\n"
 
-    def _callback_type(self, function: Function) -> str:
-        return f"typedef {self.declare(function.params[0][1], function.name + '_fn')};\n"
-
-    def render(self, functions: list[Function], uses: list[CallbackUse], commit: str) -> str:
+    def render(self, functions: list[Function], commit: str) -> str:
         parts = [PREAMBLE.format(commit=commit), "\n", *self._structs(), "\n"]
-        parts += [self._callback_type(f) for f in functions if f.name.startswith("rune_gen_cb_")]
         for platform, group in groupby(functions, key=lambda f: f.platform):
             block = "".join(self._prototype(f) for f in group)
             parts.append(f"\n#if {PLATFORMS[platform]}\n{block}#endif\n\n" if platform else block)
-        parts += ["\n", *map(_handler_names, uses), EPILOGUE]
-        return "".join(parts)
-
-
-def _handler_names(use: CallbackUse) -> str:
-    base = f"{use.function}__{use.param.removeprefix('p_')}"
-    lines = f"#define {base}__fn rune_gen_cb_{use.callback}_fn\n#define {base}__register rune_gen_cb_{use.callback}\n"
-    if use.slots is not None:
-        lines += f"#define {base}__slot rune_gen_fp_{use.slots}_set\n"
-    return lines
+        return "".join([*parts, EPILOGUE])

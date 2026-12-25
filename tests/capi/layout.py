@@ -1,12 +1,10 @@
 """Asserts in C the struct layouts that rustc gives the same definitions."""
 
 import subprocess
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "bindgen"))
-from c_header import RESERVED, struct_name  # noqa: E402
-from rust_abi import Struct, structs  # noqa: E402
+from c_header import identifier, struct_name
+from rust_abi import Struct, structs
 
 RUST_PRELUDE = "#![allow(dead_code)]\nuse std::ffi::c_void;\nuse std::mem::{align_of, offset_of, size_of};\n"
 
@@ -19,7 +17,7 @@ def _rust_report(struct: Struct) -> str:
         f'println!("_Static_assert(_Alignof({c}) == {{}}, \\"{c} alignment\\");", align_of::<{rust}>());',
     ]
     for name, _ in struct.fields:
-        member = f"{name}_" if name in RESERVED else name
+        member = identifier(name)
         text = f'_Static_assert(offsetof({c}, {member}) == {{}}, \\"{c}.{member}\\");'
         lines.append(f'println!("{text}", offset_of!({rust}, {name}));')
     return "\n".join(lines)

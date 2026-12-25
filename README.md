@@ -55,17 +55,6 @@ python3 tools/bindgen/generate.py <rune-dotnet>
 
 This writes the C header `include/rune/rune_capi.h` and the generated part of the C++ API. It fails if it finds a Rust export it can't read, or if Rune adds a method with the name of one of ours. A method whose types have no C++ equivalent is left out and listed in the coverage file.
 
-## Register a handler with the C ABI
-
-The C++ API does this for its own handlers. Rune runs handlers through numbered callbacks, and the numbers change between versions. A wrong number compiles without warnings, so each handler has stable names built from its function and parameter.
-
-```cpp
-// The `handler` parameter of rune_gen_el_on_press.
-rune_gen_el_on_press__handler__register(run_handler);
-```
-
-Registration is global to the process, and only the first call takes effect. Several parameters can share one callback.
-
 ## Check the bindings
 
 This requires Linux, GCC, Clang with libc++, `rustc`, and a `librune_capi.a` built from `<rune-dotnet>`.

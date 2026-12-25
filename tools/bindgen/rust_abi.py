@@ -19,7 +19,7 @@ class Function:
     result: str
     platform: str | None
     # The first line of the body. The generated exports, the only ones that take handlers, have one.
-    body: str = field(repr=False, default="")
+    body: str = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -28,23 +28,10 @@ class Struct:
     fields: tuple[tuple[str, str], ...]
 
 
-@dataclass(frozen=True)
-class CallbackUse:
-    """A parameter that carries a handler, and the callback that Rust calls to run it."""
-
-    function: str
-    param: str
-    callback: int
-    slots: int | None
-
-
 EXPORT = "#[unsafe(no_mangle)]"
 _EXPORT_FN = re.compile(r'\s*pub (?:unsafe )?extern "C" fn (rune_\w+)\(')
 _PLATFORM = re.compile(r'#\[cfg\(target_os = "(\w+)"\)\]\s*$')
 _STRUCT = re.compile(r"#\[repr\(C\)\]\s*(?:#\[derive\([^)]*\)\]\s*)?pub struct (\w+) \{([^}]*)\}")
-_HANDLER = re.compile(r'\(CB_(\d+)\.get\(\)\.expect\("callbacks registered"\)\)\((p_\w+)_h\.id\(\)')
-_SLOT_CALL = re.compile(r"\bfp_(\d+)\((p_\w+)\)")
-_SLOT_BODY = re.compile(r"fn fp_(\d+)_at<.*?\(CB_(\d+)\.get\(\)")
 
 
 def closing(text: str, start: int, pair: str) -> int:
@@ -60,13 +47,13 @@ def closing(text: str, start: int, pair: str) -> int:
     raise AbiError(f"unbalanced {pair} at offset {start}")
 
 
-def split_top(text: str) -> list[str]:
-    """Splits on the commas that are outside every bracket."""
+def split_top(text: str, separator: str = ",", brackets: tuple[str, str] = ("(<[", ")>]")) -> list[str]:
+    """Splits on the separators that are outside every bracket."""
     parts, depth, begin = [], 0, 0
     text = text.replace("->", "\0\0")  # Its `>` closes nothing.
     for i, char in enumerate(text):
-        depth += (char in "(<[") - (char in ")>]")
-        if char == "," and depth == 0:
+        depth += (char in brackets[0]) - (char in brackets[1])
+        if char == separator and depth == 0:
             parts.append(text[begin:i])
             begin = i + 1
     parts.append(text[begin:])
@@ -117,17 +104,3 @@ def structs(source: str) -> list[Struct]:
     if len(found) != source.count("#[repr(C)]"):
         raise AbiError("a repr(C) type is not a plain struct")
     return found
-
-
-def callback_uses(source: str, exports: list[Function]) -> list[CallbackUse]:
-    """Links each handler parameter to its callback, directly or through a table of `fn` slots."""
-    slot_callback = {int(m[1]): int(m[2]) for m in _SLOT_BODY.finditer(source)}
-    uses = set()
-    for export in exports:
-        names = {name for name, _ in export.params}
-        for callback, param in _HANDLER.findall(export.body):
-            if param in names:
-                uses.add(CallbackUse(export.name, param, int(callback), None))
-        for table, param in _SLOT_CALL.findall(export.body):
-            uses.add(CallbackUse(export.name, param, slot_callback[int(table)], int(table)))
-    return sorted(uses, key=lambda u: (u.function, u.param, u.callback))
